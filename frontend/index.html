@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogixPortal - FinLogix Austral</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>LogixPortal</h1>
+    <p class="sub">Portal de transportistas y clientes · FinLogix Austral SpA</p>
+
+    <section id="login">
+      <h2>Ingreso</h2>
+      <input id="user" placeholder="Usuario" autocomplete="username">
+      <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password">
+      <button id="btn-login">Ingresar</button>
+      <p id="msg" role="status"></p>
+    </section>
+
+    <section id="data" hidden>
+      <h2>Liquidaciones</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Guía</th><th>Transportista</th><th>Monto (CLP)</th><th>Estado</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <p class="foot">Estado del servicio: <span id="health">…</span></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

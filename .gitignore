@@ -1,0 +1,10 @@
+.env
+*.env
+.aws/
+*.pem
+*.key
+__pycache__/
+*.pyc
+.venv/
+images.tar.gz
+prueba2.log

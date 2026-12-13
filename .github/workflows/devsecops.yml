@@ -1,0 +1,144 @@
+name: DevSecOps-FinLogix
+
+on:
+  push:
+    branches: [main, 'test/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  ECR_STACK: finlogix-ecr
+  APP_STACK: finlogix-stack
+  GITLEAKS_VERSION: 8.21.2
+
+jobs:
+  gate-1-gitleaks:
+    name: Gate 1 - Gitleaks (secretos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Escanear historial completo
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks detect --source . --redact -v --exit-code 1
+
+  gate-2-iac:
+    name: Gate 2 - cfn-lint + Checkov (CloudFormation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -U cfn-lint checkov
+      - name: cfn-lint
+        run: cfn-lint infra/template.yaml infra/ecr.yaml
+      - name: Checkov
+        run: checkov -d infra --framework cloudformation --compact
+
+  gate-3-trivy:
+    name: Gate 3 - Trivy (imagenes Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagenes
+        run: |
+          docker build -t finlogix/backend:${{ github.sha }}  backend/
+          docker build -t finlogix/frontend:${{ github.sha }} frontend/
+      - name: Trivy backend (CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --severity CRITICAL --exit-code 1 --ignore-unfixed --no-progress \
+            finlogix/backend:${{ github.sha }}
+      - name: Trivy frontend (CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --severity CRITICAL --exit-code 1 --ignore-unfixed --no-progress \
+            finlogix/frontend:${{ github.sha }}
+      - name: Guardar imagenes aprobadas
+        run: |
+          docker save finlogix/backend:${{ github.sha }} finlogix/frontend:${{ github.sha }} | gzip > images.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: images.tar.gz
+          retention-days: 1
+
+  deploy:
+    name: Deploy a AWS (solo main)
+    needs: [gate-1-gitleaks, gate-2-iac, gate-3-trivy]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: images
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Verificar credenciales (sin imprimir la identidad)
+        run: aws sts get-caller-identity --query Account --output text > /dev/null
+
+      - name: Stack ECR
+        run: |
+          aws cloudformation deploy \
+            --template-file infra/ecr.yaml \
+            --stack-name $ECR_STACK \
+            --no-fail-on-empty-changeset
+
+      - name: Publicar imagenes en ECR
+        run: |
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY=$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com
+          echo "REGISTRY=$REGISTRY" >> $GITHUB_ENV
+          aws ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY
+          gunzip -c images.tar.gz | docker load
+          for SVC in backend frontend; do
+            if aws ecr describe-images --repository-name finlogix/$SVC --image-ids imageTag=$GITHUB_SHA >/dev/null 2>&1; then
+              echo "finlogix/$SVC:$GITHUB_SHA ya existe en ECR"
+            else
+              docker tag finlogix/$SVC:$GITHUB_SHA $REGISTRY/finlogix/$SVC:$GITHUB_SHA
+              docker push $REGISTRY/finlogix/$SVC:$GITHUB_SHA
+            fi
+          done
+
+      - name: Stack principal
+        run: |
+          aws cloudformation deploy \
+            --template-file infra/template.yaml \
+            --stack-name $APP_STACK \
+            --capabilities CAPABILITY_IAM \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              BackendImage=$REGISTRY/finlogix/backend:$GITHUB_SHA \
+              FrontendImage=$REGISTRY/finlogix/frontend:$GITHUB_SHA \
+              UseLabInstanceProfile=${{ vars.USE_LAB_PROFILE || 'true' }} \
+              CreateTrail=${{ vars.CREATE_TRAIL || 'true' }}
+
+      - name: Mostrar outputs
+        run: |
+          aws cloudformation describe-stacks --stack-name $APP_STACK \
+            --query "Stacks[0].[StackStatus,Outputs[?OutputKey=='AlbDnsName'].OutputValue|[0]]" --output text
+
+      - name: Smoke test via ALB
+        run: |
+          ALB=$(aws cloudformation describe-stacks --stack-name $APP_STACK \
+            --query "Stacks[0].Outputs[?OutputKey=='AlbDnsName'].OutputValue" --output text)
+          for i in $(seq 1 40); do
+            CODE=$(curl -s -o /dev/null -m 5 -w "%{http_code}" http://$ALB/health || true)
+            echo "intento $i: /health -> $CODE"
+            [ "$CODE" = "200" ] && exit 0
+            sleep 15
+          done
+          echo "El servicio no respondio 200 en /health"; exit 1
