@@ -1,34 +1,106 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LogixPortal - FinLogix Austral</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <main>
-    <h1>LogixPortal</h1>
-    <p class="sub">Portal de transportistas y clientes · FinLogix Austral SpA</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LogixPortal | FinLogix Austral</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="brand-panel">
+      <header class="brand">
+        <div class="brand-logo">FL</div>
+        <div>
+          <strong>FinLogix</strong>
+          <span>AUSTRAL SPA</span>
+        </div>
+      </header>
 
-    <section id="login">
-      <h2>Ingreso</h2>
-      <input id="user" placeholder="Usuario" autocomplete="username">
-      <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password">
-      <button id="btn-login">Ingresar</button>
-      <p id="msg" role="status"></p>
-    </section>
+      <div class="brand-content">
+        <span class="eyebrow">LOGÍSTICA DIGITAL</span>
 
-    <section id="data" hidden>
-      <h2>Liquidaciones</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Guía</th><th>Transportista</th><th>Monto (CLP)</th><th>Estado</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </section>
+        <h1>
+          Conectamos rutas.<br />
+          Simplificamos tu operación.
+        </h1>
 
-    <p class="foot">Estado del servicio: <span id="health">…</span></p>
-  </main>
-  <script src="app.js"></script>
-</body>
+        <p>
+          Gestiona tus liquidaciones y operaciones desde una plataforma
+          centralizada.
+        </p>
+
+        <div class="features">
+          <div>01 — Gestión de liquidaciones</div>
+          <div>02 — Información centralizada</div>
+          <div>03 — Control de acceso</div>
+        </div>
+      </div>
+
+      <footer class="brand-footer">FinLogix Austral SpA · Chile</footer>
+    </aside>
+
+    <main>
+      <div class="portal">
+        <header class="portal-header">
+          <span class="eyebrow">PORTAL DE CLIENTES</span>
+          <h2>LogixPortal</h2>
+          <p class="sub">Portal de transportistas y clientes</p>
+        </header>
+
+        <section id="login">
+          <h2>Bienvenido</h2>
+          <p class="sub">Ingresa tus credenciales para continuar.</p>
+
+          <div class="field">
+            <label for="user">Usuario</label>
+            <input
+              id="user"
+              placeholder="Ingresa tu usuario"
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="field">
+            <label for="pass">Contraseña</label>
+            <input
+              id="pass"
+              type="password"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <button id="btn-login">Iniciar sesión</button>
+
+          <p id="msg" role="status"></p>
+        </section>
+
+        <section id="data" hidden>
+          <h2>Liquidaciones</h2>
+          <p class="sub">Consulta tus operaciones registradas.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Guía</th>
+                  <th>Transportista</th>
+                  <th>Monto (CLP)</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <p class="foot">Estado del servicio: <span id="health">…</span></p>
+
+        <footer class="portal-footer">FinLogix Austral SpA © 2026</footer>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
 </html>

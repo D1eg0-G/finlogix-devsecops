@@ -1,9 +1,361 @@
-body { font-family: Arial, Calibri, sans-serif; margin: 0; background: #f4f6f8; color: #1d2733; }
-main { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
-h1 { margin-bottom: 0; }
-.sub, .foot { color: #5b6773; }
-section { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-input, button { font: inherit; padding: .5rem .75rem; margin: .25rem .25rem .25rem 0; }
-button { cursor: pointer; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #e3e8ee; }
+:root {
+  --navy: #102b43;
+  --teal: #0f766e;
+  --teal-light: #5eead4;
+  --background: #f1f5f9;
+  --white: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 42% 58%;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+
+/* PANEL CORPORATIVO */
+
+.brand-panel {
+  min-height: 100vh;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--white);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0,
+      transparent 100px,
+      rgba(255, 255, 255, 0.025) 100px,
+      rgba(255, 255, 255, 0.025) 150px
+    ),
+    linear-gradient(145deg, #102b43, #16465a);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+}
+
+.brand span {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #b8cbd9;
+}
+
+.brand-content {
+  max-width: 480px;
+  padding: 50px 0;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--teal);
+}
+
+.brand-content .eyebrow {
+  color: var(--teal-light);
+}
+
+.brand-content h1 {
+  font-size: clamp(32px, 3.5vw, 52px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  margin: 24px 0;
+}
+
+.brand-content p {
+  color: #cbd5e1;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.features {
+  margin-top: 36px;
+  display: grid;
+  gap: 18px;
+}
+
+.features div {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid #2dd4bf;
+  border-radius: 0 6px 6px 0;
+  font-size: 14px;
+}
+
+.brand-footer {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* PANEL DE ACCESO */
+
+main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+.portal {
+  width: 100%;
+  max-width: 680px;
+}
+
+.portal-header {
+  margin-bottom: 24px;
+}
+
+.portal-header h2 {
+  margin: 10px 0 4px;
+  font-size: 32px;
+  color: var(--navy);
+  letter-spacing: -1px;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+section {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.05);
+}
+
+section h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 26px;
+}
+
+.field {
+  margin-top: 24px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text);
+  font: inherit;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+button {
+  width: 100%;
+  margin-top: 28px;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background: var(--teal);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #115e59;
+}
+
+button:focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 4px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#msg {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+#msg:empty {
+  display: none;
+}
+
+/* LIQUIDACIONES */
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+th {
+  background: var(--navy);
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+tbody tr:hover {
+  background: #f0fdfa;
+}
+
+/* ESTADO DEL SERVICIO */
+
+.foot {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 24px;
+}
+
+#health {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.portal-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 28px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  body {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    min-height: auto;
+    padding: 32px;
+  }
+
+  .brand-content {
+    padding: 24px 0;
+  }
+
+  .features {
+    display: none;
+  }
+
+  main {
+    padding: 32px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-panel {
+    padding: 24px;
+  }
+
+  section {
+    padding: 24px;
+  }
+
+  .brand-content h1 {
+    font-size: 30px;
+  }
+}
+
+#health.status-online {
+  color: #15803d;
+}
+
+#health.status-offline {
+  color: #b91c1c;
+}
+
+#health::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#msg:not(:empty) {
+  padding: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+}
