@@ -2,7 +2,7 @@ name: DevSecOps-FinLogix
 
 on:
   push:
-    branches: [main, 'test/**']
+    branches: [main, "test/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - run: pip install -U cfn-lint checkov
       - name: cfn-lint
         run: cfn-lint infra/template.yaml infra/ecr.yaml
@@ -55,12 +55,12 @@ jobs:
       - name: Trivy backend (CRITICAL)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
-            image --severity CRITICAL --exit-code 1 --ignore-unfixed --no-progress \
+            image --scanners vuln --severity CRITICAL --exit-code 1 --no-progress \
             finlogix/backend:${{ github.sha }}
       - name: Trivy frontend (CRITICAL)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
-            image --severity CRITICAL --exit-code 1 --ignore-unfixed --no-progress \
+            image --scanners vuln --severity CRITICAL --exit-code 1 --no-progress \
             finlogix/frontend:${{ github.sha }}
       - name: Guardar imagenes aprobadas
         run: |
@@ -74,7 +74,7 @@ jobs:
   deploy:
     name: Deploy a AWS (solo main)
     needs: [gate-1-gitleaks, gate-2-iac, gate-3-trivy]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
