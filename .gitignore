@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 images.tar.gz
 prueba2.log
+checkov-resultados.txt
