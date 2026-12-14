@@ -1,11 +1,11 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Description: FinLogix Austral SpA - Plataforma Multi-AZ (VPC, ALB, 2 EC2, Secrets Manager, S3, CloudTrail)
 
 Parameters:
   ProjectName:
     Type: String
     Default: finlogix
-    AllowedPattern: '^[a-z0-9-]{3,20}$'
+    AllowedPattern: "^[a-z0-9-]{3,20}$"
   AzA:
     Type: String
     Default: us-east-1a
@@ -27,21 +27,21 @@ Parameters:
     Description: URI completa con tag del frontend
   UseLabInstanceProfile:
     Type: String
-    Default: 'true'
-    AllowedValues: ['true', 'false']
+    Default: "true"
+    AllowedValues: ["true", "false"]
     Description: true = usar LabInstanceProfile de AWS Academy; false = crear rol propio de minimo privilegio
   LabInstanceProfileName:
     Type: String
     Default: LabInstanceProfile
   CreateTrail:
     Type: String
-    Default: 'true'
-    AllowedValues: ['true', 'false']
+    Default: "true"
+    AllowedValues: ["true", "false"]
 
 Conditions:
-  UseLab: !Equals [!Ref UseLabInstanceProfile, 'true']
-  CreateOwnRole: !Equals [!Ref UseLabInstanceProfile, 'false']
-  DeployTrail: !Equals [!Ref CreateTrail, 'true']
+  UseLab: !Equals [!Ref UseLabInstanceProfile, "true"]
+  CreateOwnRole: !Equals [!Ref UseLabInstanceProfile, "false"]
+  DeployTrail: !Equals [!Ref CreateTrail, "true"]
 
 Resources:
   # ======================= RED =======================
@@ -58,12 +58,12 @@ Resources:
       CidrBlock: 10.20.0.0/16
       EnableDnsSupport: true
       EnableDnsHostnames: true
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-vpc' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-vpc" }]
 
   Igw:
     Type: AWS::EC2::InternetGateway
     Properties:
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-igw' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-igw" }]
 
   IgwAttach:
     Type: AWS::EC2::VPCGatewayAttachment
@@ -78,7 +78,7 @@ Resources:
       CidrBlock: 10.20.1.0/24
       AvailabilityZone: !Ref AzA
       MapPublicIpOnLaunch: false
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-public-a' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-public-a" }]
 
   PublicSubnetB:
     Type: AWS::EC2::Subnet
@@ -87,7 +87,7 @@ Resources:
       CidrBlock: 10.20.2.0/24
       AvailabilityZone: !Ref AzB
       MapPublicIpOnLaunch: false
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-public-b' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-public-b" }]
 
   AppSubnetA:
     Type: AWS::EC2::Subnet
@@ -96,7 +96,7 @@ Resources:
       CidrBlock: 10.20.11.0/24
       AvailabilityZone: !Ref AzA
       MapPublicIpOnLaunch: false
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-app-a' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-app-a" }]
 
   AppSubnetB:
     Type: AWS::EC2::Subnet
@@ -105,13 +105,13 @@ Resources:
       CidrBlock: 10.20.12.0/24
       AvailabilityZone: !Ref AzB
       MapPublicIpOnLaunch: false
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-app-b' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-app-b" }]
 
   PublicRt:
     Type: AWS::EC2::RouteTable
     Properties:
       VpcId: !Ref Vpc
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-public-rt' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-public-rt" }]
 
   PublicDefaultRoute:
     Type: AWS::EC2::Route
@@ -137,7 +137,7 @@ Resources:
     Type: AWS::EC2::RouteTable
     Properties:
       VpcId: !Ref Vpc
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-app-rt' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-app-rt" }]
 
   # En una version con NAT Gateway, esta ruta apuntaria al NAT en vez del IGW
   AppDefaultRoute:
@@ -188,7 +188,7 @@ Resources:
           ToPort: 8000
           DestinationSecurityGroupId: !Ref AppSG
           Description: ALB hacia Backend
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-alb-sg' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-alb-sg" }]
 
   AppSG:
     Type: AWS::EC2::SecurityGroup
@@ -201,7 +201,7 @@ Resources:
           ToPort: 443
           CidrIp: 0.0.0.0/0
           Description: HTTPS saliente (ECR, Secrets Manager, SSM, repositorios del SO)
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-app-sg' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-app-sg" }]
 
   # Reglas de entrada separadas para evitar dependencia circular entre AlbSG y AppSG
   AppIngressFront:
@@ -230,7 +230,7 @@ Resources:
     Condition: CreateOwnRole
     Properties:
       AssumeRolePolicyDocument:
-        Version: '2012-10-17'
+        Version: "2012-10-17"
         Statement:
           - Effect: Allow
             Principal: { Service: ec2.amazonaws.com }
@@ -240,7 +240,7 @@ Resources:
       Policies:
         - PolicyName: finlogix-app-minimo-privilegio
           PolicyDocument:
-            Version: '2012-10-17'
+            Version: "2012-10-17"
             Statement:
               - Sid: LeerSoloSusSecretos
                 Effect: Allow
@@ -251,20 +251,20 @@ Resources:
               - Sid: TokenEcr
                 Effect: Allow
                 Action: ecr:GetAuthorizationToken
-                Resource: '*'
+                Resource: "*"
               - Sid: DescargarImagenes
                 Effect: Allow
                 Action:
                   - ecr:BatchGetImage
                   - ecr:GetDownloadUrlForLayer
                   - ecr:BatchCheckLayerAvailability
-                Resource: !Sub 'arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/${ProjectName}/*'
+                Resource: !Sub "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/${ProjectName}/*"
               - Sid: RespaldosSoloPrefijoBackups
                 Effect: Allow
                 Action:
                   - s3:PutObject
                   - s3:GetObject
-                Resource: !Sub '${AppBucket.Arn}/backups/*'
+                Resource: !Sub "${AppBucket.Arn}/backups/*"
 
   InstanceProfile:
     Type: AWS::IAM::InstanceProfile
@@ -303,7 +303,7 @@ Resources:
     Properties:
       Description: Clave de firma JWT de LogixPay-API
       GenerateSecretString:
-        SecretStringTemplate: '{}'
+        SecretStringTemplate: "{}"
         GenerateStringKey: jwt_secret
         PasswordLength: 48
         ExcludePunctuation: true
@@ -330,7 +330,6 @@ Resources:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
-            BucketKeyEnabled: true
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -344,29 +343,29 @@ Resources:
               NoncurrentDays: 90
             AbortIncompleteMultipartUpload:
               DaysAfterInitiation: 7
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-respaldos' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-respaldos" }]
 
   AppBucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
       Bucket: !Ref AppBucket
       PolicyDocument:
-        Version: '2012-10-17'
+        Version: "2012-10-17"
         Statement:
           - Sid: SoloTLS
             Effect: Deny
-            Principal: '*'
-            Action: 's3:*'
+            Principal: "*"
+            Action: "s3:*"
             Resource:
               - !GetAtt AppBucket.Arn
-              - !Sub '${AppBucket.Arn}/*'
+              - !Sub "${AppBucket.Arn}/*"
             Condition:
               Bool:
-                'aws:SecureTransport': 'false'
+                "aws:SecureTransport": "false"
           # Sesiones de instancias EC2 (userid "ROLEID:i-xxxx") no pueden administrar el bucket (evidencia Prueba 3)
           - Sid: InstanciasNoAdministranElBucket
             Effect: Deny
-            Principal: '*'
+            Principal: "*"
             Action:
               - s3:DeleteBucket
               - s3:PutBucketPolicy
@@ -377,7 +376,7 @@ Resources:
             Resource: !GetAtt AppBucket.Arn
             Condition:
               StringLike:
-                'aws:userid': '*:i-*'
+                "aws:userid": "*:i-*"
 
   LogsBucket:
     Type: AWS::S3::Bucket
@@ -414,25 +413,25 @@ Resources:
               NoncurrentDays: 30
             AbortIncompleteMultipartUpload:
               DaysAfterInitiation: 7
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-logs' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-logs" }]
 
   LogsBucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
       Bucket: !Ref LogsBucket
       PolicyDocument:
-        Version: '2012-10-17'
+        Version: "2012-10-17"
         Statement:
           - Sid: SoloTLS
             Effect: Deny
-            Principal: '*'
-            Action: 's3:*'
+            Principal: "*"
+            Action: "s3:*"
             Resource:
               - !GetAtt LogsBucket.Arn
-              - !Sub '${LogsBucket.Arn}/*'
+              - !Sub "${LogsBucket.Arn}/*"
             Condition:
               Bool:
-                'aws:SecureTransport': 'false'
+                "aws:SecureTransport": "false"
           - Sid: CloudTrailAclCheck
             Effect: Allow
             Principal: { Service: cloudtrail.amazonaws.com }
@@ -440,22 +439,22 @@ Resources:
             Resource: !GetAtt LogsBucket.Arn
             Condition:
               StringEquals:
-                'aws:SourceArn': !Sub 'arn:aws:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/${ProjectName}-trail'
+                "aws:SourceArn": !Sub "arn:aws:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/${ProjectName}-trail"
           - Sid: CloudTrailWrite
             Effect: Allow
             Principal: { Service: cloudtrail.amazonaws.com }
             Action: s3:PutObject
-            Resource: !Sub '${LogsBucket.Arn}/AWSLogs/${AWS::AccountId}/*'
+            Resource: !Sub "${LogsBucket.Arn}/AWSLogs/${AWS::AccountId}/*"
             Condition:
               StringEquals:
-                's3:x-amz-acl': bucket-owner-full-control
-                'aws:SourceArn': !Sub 'arn:aws:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/${ProjectName}-trail'
+                "s3:x-amz-acl": bucket-owner-full-control
+                "aws:SourceArn": !Sub "arn:aws:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/${ProjectName}-trail"
           # 127311923021 = cuenta del servicio ELB en us-east-1 (logs de acceso del ALB)
           - Sid: AlbAccessLogs
             Effect: Allow
-            Principal: { AWS: 'arn:aws:iam::127311923021:root' }
+            Principal: { AWS: "arn:aws:iam::127311923021:root" }
             Action: s3:PutObject
-            Resource: !Sub '${LogsBucket.Arn}/alb/AWSLogs/${AWS::AccountId}/*'
+            Resource: !Sub "${LogsBucket.Arn}/alb/AWSLogs/${AWS::AccountId}/*"
 
   # ======================= ALB =======================
   Alb:
@@ -472,12 +471,15 @@ Resources:
       SecurityGroups: [!Ref AlbSG]
       Subnets: [!Ref PublicSubnetA, !Ref PublicSubnetB]
       LoadBalancerAttributes:
-        - { Key: routing.http.drop_invalid_header_fields.enabled, Value: 'true' }
-        - { Key: deletion_protection.enabled, Value: 'false' }
-        - { Key: access_logs.s3.enabled, Value: 'true' }
+        - {
+            Key: routing.http.drop_invalid_header_fields.enabled,
+            Value: "true",
+          }
+        - { Key: deletion_protection.enabled, Value: "false" }
+        - { Key: access_logs.s3.enabled, Value: "true" }
         - { Key: access_logs.s3.bucket, Value: !Ref LogsBucket }
         - { Key: access_logs.s3.prefix, Value: alb }
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-alb' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-alb" }]
 
   TgFront:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
@@ -492,13 +494,13 @@ Resources:
       HealthCheckTimeoutSeconds: 2
       HealthyThresholdCount: 2
       UnhealthyThresholdCount: 2
-      Matcher: { HttpCode: '200' }
+      Matcher: { HttpCode: "200" }
       TargetGroupAttributes:
-        - { Key: deregistration_delay.timeout_seconds, Value: '30' }
+        - { Key: deregistration_delay.timeout_seconds, Value: "30" }
       Targets:
         - { Id: !Ref AppInstanceA, Port: 8080 }
         - { Id: !Ref AppInstanceB, Port: 8080 }
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-tg-front' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-tg-front" }]
 
   TgBack:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
@@ -513,13 +515,13 @@ Resources:
       HealthCheckTimeoutSeconds: 2
       HealthyThresholdCount: 2
       UnhealthyThresholdCount: 2
-      Matcher: { HttpCode: '200' }
+      Matcher: { HttpCode: "200" }
       TargetGroupAttributes:
-        - { Key: deregistration_delay.timeout_seconds, Value: '30' }
+        - { Key: deregistration_delay.timeout_seconds, Value: "30" }
       Targets:
         - { Id: !Ref AppInstanceA, Port: 8000 }
         - { Id: !Ref AppInstanceB, Port: 8000 }
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-tg-back' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-tg-back" }]
 
   Listener:
     Type: AWS::ElasticLoadBalancingV2::Listener
@@ -545,7 +547,7 @@ Resources:
       Priority: 10
       Conditions:
         - Field: path-pattern
-          Values: ['/api/*']
+          Values: ["/api/*"]
       Actions:
         - Type: forward
           TargetGroupArn: !Ref TgBack
@@ -557,7 +559,7 @@ Resources:
       Priority: 20
       Conditions:
         - Field: path-pattern
-          Values: ['/health']
+          Values: ["/health"]
       Actions:
         - Type: forward
           TargetGroupArn: !Ref TgBack
@@ -565,7 +567,7 @@ Resources:
   # ======================= COMPUTO (una instancia por AZ) =======================
   AppInstanceA:
     Type: AWS::EC2::Instance
-    DependsOn: [AppDefaultRoute, AppIngressFront, AppIngressBack]
+    DependsOn: [AppDefaultRoute, AppRtAssocA, AppIngressFront, AppIngressBack]
     Metadata:
       checkov:
         skip:
@@ -574,15 +576,16 @@ Resources:
     Properties:
       ImageId: !Ref LatestAmiId
       InstanceType: !Ref InstanceType
-      IamInstanceProfile: !If [UseLab, !Ref LabInstanceProfileName, !Ref InstanceProfile]
+      IamInstanceProfile:
+        !If [UseLab, !Ref LabInstanceProfileName, !Ref InstanceProfile]
       Monitoring: true
       EbsOptimized: true
       MetadataOptions:
         HttpTokens: required
         HttpEndpoint: enabled
-        HttpPutResponseHopLimit: 2   # necesario para que los contenedores lleguen al metadata (IMDSv2)
+        HttpPutResponseHopLimit: 2 # necesario para que los contenedores lleguen al metadata (IMDSv2)
       NetworkInterfaces:
-        - DeviceIndex: '0'
+        - DeviceIndex: "0"
           AssociatePublicIpAddress: true
           SubnetId: !Ref AppSubnetA
           GroupSet: [!Ref AppSG]
@@ -593,7 +596,7 @@ Resources:
             VolumeType: gp3
             Encrypted: true
             DeleteOnTermination: true
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-app-a' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-app-a" }]
       UserData:
         Fn::Base64: !Sub |
           #!/bin/bash
@@ -628,7 +631,7 @@ Resources:
 
   AppInstanceB:
     Type: AWS::EC2::Instance
-    DependsOn: [AppDefaultRoute, AppIngressFront, AppIngressBack]
+    DependsOn: [AppDefaultRoute, AppRtAssocB, AppIngressFront, AppIngressBack]
     Metadata:
       checkov:
         skip:
@@ -637,7 +640,8 @@ Resources:
     Properties:
       ImageId: !Ref LatestAmiId
       InstanceType: !Ref InstanceType
-      IamInstanceProfile: !If [UseLab, !Ref LabInstanceProfileName, !Ref InstanceProfile]
+      IamInstanceProfile:
+        !If [UseLab, !Ref LabInstanceProfileName, !Ref InstanceProfile]
       Monitoring: true
       EbsOptimized: true
       MetadataOptions:
@@ -645,7 +649,7 @@ Resources:
         HttpEndpoint: enabled
         HttpPutResponseHopLimit: 2
       NetworkInterfaces:
-        - DeviceIndex: '0'
+        - DeviceIndex: "0"
           AssociatePublicIpAddress: true
           SubnetId: !Ref AppSubnetB
           GroupSet: [!Ref AppSG]
@@ -656,7 +660,7 @@ Resources:
             VolumeType: gp3
             Encrypted: true
             DeleteOnTermination: true
-      Tags: [{ Key: Name, Value: !Sub '${ProjectName}-app-b' }]
+      Tags: [{ Key: Name, Value: !Sub "${ProjectName}-app-b" }]
       UserData:
         Fn::Base64: !Sub |
           #!/bin/bash
@@ -703,7 +707,7 @@ Resources:
           - id: CKV2_AWS_10
             comment: "Integracion con CloudWatch Logs requiere rol IAM propio; mejora (Paso 6)."
     Properties:
-      TrailName: !Sub '${ProjectName}-trail'
+      TrailName: !Sub "${ProjectName}-trail"
       S3BucketName: !Ref LogsBucket
       IsLogging: true
       IsMultiRegionTrail: true
