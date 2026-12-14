@@ -9,3 +9,4 @@ __pycache__/
 images.tar.gz
 prueba2.log
 checkov-resultados.txt
+.env.*
