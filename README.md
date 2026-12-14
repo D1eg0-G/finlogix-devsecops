@@ -9,7 +9,6 @@ desplegados Multi-AZ en AWS con CloudFormation y un pipeline de GitHub Actions c
 - `backend/` – API FastAPI (no-root)
 - `frontend/` – portal estático en Nginx no-root
 - `.github/workflows/devsecops.yml` – Gitleaks · cfn-lint + Checkov · Trivy · despliegue
-- `docs/` – guías paso a paso (AWS y GitHub/informe)
 
 ## Pipeline
 1. Gate 1 – Gitleaks (secretos)
@@ -22,3 +21,14 @@ Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` (camb
 Variables: `USE_LAB_PROFILE=true`, `CREATE_TRAIL=true`
 
 No hay credenciales en el repositorio: los secretos de la aplicación se generan en AWS Secrets Manager.
+
+## Consideraciones de seguridad
+
+Este proyecto corresponde a una implementación académica.
+- Los datos de liquidaciones son sintéticos.
+- Las credenciales de la aplicación se gestionan mediante AWS Secrets Manager.
+- El despliegue utiliza credenciales temporales de AWS Academy.
+- La variable `DEPLOY_ENABLED` permite habilitar o deshabilitar el despliegue automático.
+- El despliegue permanece deshabilitado por defecto.
+- La implementación utiliza HTTP y no está destinada a entornos productivos.
+- Las restricciones de AWS Academy y las excepciones de seguridad se documentan en el informe técnico.
